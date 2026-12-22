@@ -1,0 +1,31 @@
+model: gemini-4-argon
+label:
+  en_US: TF-Gemini-4-Argon
+model_type: llm
+features:
+- tool-call
+- multi-tool-call
+- stream-tool-call
+- vision
+model_properties:
+  mode: chat
+  context_size: 1048576
+parameter_rules:
+- name: max_tokens
+  use_template: max_tokens
+  min: 1
+  max: 8192
+  default: 4096
+- name: temperature
+  use_template: temperature
+  min: 0
+  max: 1
+- name: top_p
+  use_template: top_p
+  min: 0.01
+  max: 1
+pricing:
+  input: '29.354'
+  output: '146.77'
+  unit: '0.000001'
+  currency: CNY

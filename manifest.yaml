@@ -1,0 +1,32 @@
+version: 0.0.1
+type: plugin
+author: berryhang
+repo: https://github.com/BerryHang/tokenflow-dify
+contact: huangbeibei@oneailab.cn
+name: tokenflow
+label:
+  en_US: TokenFlow
+  zh_Hans: TokenFlow
+description:
+  en_US: Use TokenFlow Auto routing or choose a chat model. Supports OpenAI and Anthropic protocols, streaming and tool calls.
+  zh_Hans: 接入 TokenFlow 智能路由和指定对话模型，支持 OpenAI 与 Anthropic 兼容协议、流式输出和工具调用。
+icon: logo.svg
+icon_dark: logo.svg
+resource:
+  memory: 268435456
+  permission: {}
+plugins:
+  models:
+    - provider/tokenflow.yaml
+meta:
+  version: 0.0.1
+  arch: [amd64, arm64]
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+created_at: 2026-12-22T09:42:26+08:00
+privacy: PRIVACY.md
+network:
+  domains:
+    - api.oneailab.cn

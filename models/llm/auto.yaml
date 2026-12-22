@@ -1,0 +1,21 @@
+model: auto
+label:
+  en_US: TokenFlow Auto
+  zh_Hans: TokenFlow 智能路由
+model_type: llm
+features: [tool-call, multi-tool-call, stream-tool-call]
+model_properties:
+  mode: chat
+  context_size: 32768
+parameter_rules:
+  - name: route_preference
+    label: {en_US: Routing preference, zh_Hans: 路由偏好}
+    type: string
+    default: console
+    options: [console, cost, balanced, quality]
+    help:
+      en_US: Use console for your saved preference or choose a priority for this request.
+      zh_Hans: console 沿用控制台设置，cost 成本优先，balanced 均衡，quality 质量优先。仅影响本次请求。
+  - {name: max_tokens, use_template: max_tokens, min: 1, max: 8192, default: 4096}
+  - {name: temperature, use_template: temperature, min: 0, max: 1, required: false}
+  - {name: top_p, use_template: top_p, min: 0.01, max: 1, required: false}

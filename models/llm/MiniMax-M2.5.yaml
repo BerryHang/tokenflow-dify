@@ -1,0 +1,30 @@
+model: MiniMax-M2.5
+label:
+  en_US: MiniMax-M2.5
+model_type: llm
+features:
+- tool-call
+- multi-tool-call
+- stream-tool-call
+model_properties:
+  mode: chat
+  context_size: 204800
+parameter_rules:
+- name: max_tokens
+  use_template: max_tokens
+  min: 1
+  max: 8192
+  default: 4096
+- name: temperature
+  use_template: temperature
+  min: 0
+  max: 1
+- name: top_p
+  use_template: top_p
+  min: 0.01
+  max: 1
+pricing:
+  input: '2.1'
+  output: '8.4'
+  unit: '0.000001'
+  currency: CNY
