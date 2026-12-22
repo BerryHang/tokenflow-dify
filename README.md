@@ -5,7 +5,7 @@ Use [TokenFlow](https://oneailab.cn/) from a Dify Chatbot or a Workflow LLM node
 ## Setup
 
 1. Sign in to [TokenFlow](https://oneailab.cn/console/keys), create an API key and check its model permissions, quota and balance. TokenFlow bills inference directly to your account. The plugin is free.
-2. In Dify, open **Integrations → Install**. If your workspace permits local packages, choose **Local File** and select the `.difypkg`. Older versions may label this page **Plugins**.
+2. In Dify, open **Integrations → Install** (called **Plugins** in some versions). Search Marketplace for **TokenFlow** by **berryhang**. To test a package before publication, choose **Local File** and select the `.difypkg` if your workspace permits local installation.
 3. Open **Integrations → Model Provider → TokenFlow**. On older versions, look under **Settings → Model Provider**. Paste the key in the API key field and save. The plugin checks the model list without sending a chat message.
 4. In a Chatbot or Workflow LLM node, select **TokenFlow Auto**, enter “Summarize the following paragraph in one sentence” followed by your text, and run the preview. For a particular model, select its entry instead.
 
@@ -35,7 +35,13 @@ The plugin uses these fixed TokenFlow endpoints.
 | OpenAI | `GET /v1/models` | `POST /v1/chat/completions` |
 | Anthropic | `GET /anthropic/v1/models` | `POST /anthropic/v1/messages` |
 
-Named presets allow up to 8,192 output tokens in the Dify control. The actual model may impose a lower limit. Dify displays token counts reported by TokenFlow, with local estimates if usage is missing. CNY estimates use public input and output rates for matching model IDs. Cache discounts, tiers, promotions and account pricing can change the total. Auto and IDs outside the bundled catalog have no static price, so Dify may display zero. Check your TokenFlow bill for the actual cost. In a local Auto test, Dify recorded 251 completion tokens with `max_tokens` set to 64. Use account quotas to control spending while this discrepancy is under investigation.
+## Usage and cost
+
+The output control for named presets allows up to 8,192 tokens. Some models have lower limits. The plugin forwards `max_tokens` and uses TokenFlow's usage totals, estimating locally only when usage is missing. A reasoning model can report more completion tokens than the requested limit. Reasoning tokens can already be included in that total.
+
+In an Auto test, we set `max_tokens` to 64 and received `OK`. TokenFlow reported 134 completion tokens, including 130 reasoning tokens. The plugin uses the reported total of 134 without adding the reasoning tokens again. Use account quotas to limit spending. A stop sequence can shorten the displayed reply while the provider still generates billable tokens. Content review can delay the first visible chunk.
+
+Dify estimates costs in CNY from public rates. Auto and unlisted models have no fixed price in the plugin, so Dify may show zero. TokenFlow applies your account rates, per-request minimums, caching discounts, promotions and pricing tiers. Check the TokenFlow billing record for your request.
 
 ## Troubleshooting
 

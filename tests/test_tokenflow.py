@@ -178,6 +178,72 @@ class TestTokenFlow(unittest.TestCase):
         self.assertNotIn("route", self.body)
         self.assertNotIn(KEY, str(self.body))
 
+    def test_custom_output_cap_rejects_before_http(self):
+        self.credentials.update(protocol="openai", context_size="16384", max_tokens="16")
+        with self.assertRaisesRegex(ValueError, r"max_tokens.*16"):
+            self.run_chat(CHAT, model_parameters={"max_tokens": 17})
+        self.assertFalse(self.requests)
+
+    def test_stop_sequence_is_forwarded_in_both_modes(self):
+        for stream in (False, True):
+            for model, field in ((CHAT, "stop"), (CLAUDE, "stop_sequences")):
+                with self.subTest(model=model, stream=stream):
+                    if model == CHAT:
+                        self.reply = (
+                            sse(chunk("1,2,3,4"), chunk(finish="stop"), "[DONE]")
+                            if stream
+                            else httpx.Response(
+                                200, json={"choices": [{"message": {"content": "1,2,3,4"}}]}
+                            )
+                        )
+                    else:
+                        block = {"type": "text", "text": "1,2,3,4"}
+                        self.reply = (
+                            sse(
+                                {"type": "content_block_start", "content_block": block, "index": 0},
+                                {"type": "message_stop"},
+                            )
+                            if stream
+                            else httpx.Response(200, json={"content": [block]})
+                        )
+                    chunks = self.run_chat(model, stream=stream, stop=[",5"])
+                    self.assertEqual(self.body[field], [",5"])
+                    self.assertEqual(self.body["stream"], stream)
+                    self.assertEqual("".join(c.message.content for c in chunks), "1,2,3,4")
+
+    def test_auto_usage_includes_reasoning_once(self):
+        # Preserve the provider's total. Reasoning tokens are already included.
+        usage = {
+            "prompt_tokens": 18,
+            "completion_tokens": 185,
+            "total_tokens": 203,
+            "completion_tokens_details": {"reasoning_tokens": 182, "text_tokens": 185},
+        }
+        reasoning = {"reasoning_content": "synthetic private marker"}
+        for stream in (False, True):
+            with self.subTest(stream=stream):
+                self.reply = (
+                    sse(
+                        {"choices": [{"delta": reasoning}]},
+                        chunk("OK"),
+                        chunk(finish="stop"),
+                        {"choices": [], "usage": usage},
+                        "[DONE]",
+                    )
+                    if stream
+                    else httpx.Response(
+                        200,
+                        json={
+                            "choices": [{"message": {"content": "OK", **reasoning}}],
+                            "usage": usage,
+                        },
+                    )
+                )
+                chunks = self.run_chat("auto", stream=stream, model_parameters={"max_tokens": 64})
+                self.assertEqual("".join(c.message.content for c in chunks), "OK")
+                self.assertEqual(chunks[-1].usage.completion_tokens, 185)
+                self.assertEqual(chunks[-1].usage.total_tokens, 203)
+
     def test_auto_route(self):
         for pref in ("cost", "balanced", "quality", "console"):
             self.reply = httpx.Response(200, json=ANSWER)
