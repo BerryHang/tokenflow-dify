@@ -4,6 +4,8 @@ author: berryhang
 repo: https://github.com/BerryHang/tokenflow-dify
 contact: huangbeibei@oneailab.cn
 name: tokenflow
+tags:
+  - other
 label:
   en_US: TokenFlow
   zh_Hans: TokenFlow
